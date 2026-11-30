@@ -155,7 +155,7 @@ namespace Lib.CliSitef.Classes
                 if (stsPinPad > 0)
                     EscreveMensagemPermanentePinPad(mTefConfig.Tef_PinPadMensagem);
                 else
-                    sts = stsPinPad == 0 ? 50001 : 5002;
+                    sts = stsPinPad == 0 ? 50001 : 50002;
             }
             return sts;
         }
@@ -946,10 +946,12 @@ namespace Lib.CliSitef.Classes
             Log.GerarLogProcessoExecucao("-------------------------------------------------------------------------------------");
             return IniciaFuncaoSiTefInterativo(_funcao, valorStr, _documento, dataStr, horaStr, _operador, _parametrosAdicionais);
         }
-        private void FinalizarOperacao(short _confirma, string _documentoVinculado = "")
+        private void FinalizarOperacao(short _confirma, string _documentoVinculado = "", DateTime? _dataHoraFiscal = null)
         {
-            string dataStr = DateTime.Now.ToString("yyyyMMdd");
-            string horaStr = DateTime.Now.ToString("HHmmss");
+            // Pending transactions from previous days must be finalized with their original fiscal date
+            DateTime dataHoraFiscal = _dataHoraFiscal ?? DateTime.Now;
+            string dataStr = dataHoraFiscal.ToString("yyyyMMdd");
+            string horaStr = dataHoraFiscal.ToString("HHmmss");
             if (string.IsNullOrWhiteSpace(_documentoVinculado))
                 _documentoVinculado = new Random().Next(999999).ToString("000000");
             FinalizaFuncaoSiTefInterativo(_confirma, _documentoVinculado, dataStr, horaStr, null);
@@ -1443,16 +1445,16 @@ namespace Lib.CliSitef.Classes
             return _pessoaFisica ? retornoPinPad.Substring(4, 11).Replace("\0", "").Trim() : (retornoPinPad.Substring(4, 08) + retornoPinPad.Substring(14, 06)).Replace("\0", "").Trim();
         }
 
-        public void ConfirmarTransacaoPendente(string _documentoVinculado = "")
+        public void ConfirmarTransacaoPendente(string _documentoVinculado = "", DateTime? _dataHoraFiscal = null)
         {
-            FinalizarOperacao(1, _documentoVinculado);
+            FinalizarOperacao(1, _documentoVinculado, _dataHoraFiscal);
 
             if (mTefConfig.Tef_PinPadVerificar)
                 EscreveMensagemPermanentePinPad(mTefConfig.Tef_PinPadMensagem);
         }
-        public void CancelarTransacaoPendente(string _documentoVinculado = "")
+        public void CancelarTransacaoPendente(string _documentoVinculado = "", DateTime? _dataHoraFiscal = null)
         {
-            FinalizarOperacao(0, _documentoVinculado);
+            FinalizarOperacao(0, _documentoVinculado, _dataHoraFiscal);
 
             if (mTefConfig.Tef_PinPadVerificar)
                 EscreveMensagemPermanentePinPad(mTefConfig.Tef_PinPadMensagem);

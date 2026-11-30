@@ -1,0 +1,126 @@
+@baseUrl = http://127.0.0.1:5080/api/tef
+@operationId = 00000000-0000-0000-0000-000000000000
+
+### Status
+GET {{baseUrl}}/status
+
+### Reinitialize CliSiTef
+POST {{baseUrl}}/initialize
+
+### Pinpad
+GET {{baseUrl}}/pinpad
+
+### Sale - credit, confirmed automatically
+POST {{baseUrl}}/operations/sale
+Content-Type: application/json
+
+{
+  "amount": 10.50,
+  "documentNumber": "123456",
+  "operator": "CAIXA01",
+  "paymentType": "Credit",
+  "confirm": true
+}
+
+### Sale - split payment (stays pending until /pending/confirm)
+POST {{baseUrl}}/operations/sale
+Content-Type: application/json
+
+{
+  "amount": 5.00,
+  "documentNumber": "123457",
+  "paymentType": "Any",
+  "confirm": false
+}
+
+### Operation state (long polling)
+GET {{baseUrl}}/operations/{{operationId}}?knownVersion=0&waitSeconds=25
+
+### Current operation
+GET {{baseUrl}}/operations/current
+
+### Answer menu prompt
+POST {{baseUrl}}/operations/{{operationId}}/answer
+Content-Type: application/json
+
+{
+  "value": "1"
+}
+
+### Answer confirmation prompt
+POST {{baseUrl}}/operations/{{operationId}}/answer
+Content-Type: application/json
+
+{
+  "value": "true"
+}
+
+### Back to previous menu
+POST {{baseUrl}}/operations/{{operationId}}/answer
+Content-Type: application/json
+
+{
+  "back": true
+}
+
+### Cancel operation
+POST {{baseUrl}}/operations/{{operationId}}/cancel
+
+### Cancellation (CNC)
+POST {{baseUrl}}/operations/cancellation
+Content-Type: application/json
+
+{
+  "documentNumber": "123456",
+  "paymentType": "Any"
+}
+
+### Administrative menu
+POST {{baseUrl}}/operations/administrative
+Content-Type: application/json
+
+{}
+
+### Activation test
+POST {{baseUrl}}/operations/activation
+
+### Pending transactions (all)
+POST {{baseUrl}}/operations/pending-transactions
+Content-Type: application/json
+
+{}
+
+### Confirm pending transactions of a document
+POST {{baseUrl}}/pending/confirm
+Content-Type: application/json
+
+{
+  "documentNumber": "123457"
+}
+
+### Undo pending transactions of a document (from another day)
+POST {{baseUrl}}/pending/undo
+Content-Type: application/json
+
+{
+  "documentNumber": "123457",
+  "fiscalDateTime": "2026-11-23T18:30:00"
+}
+
+### Read CPF on pinpad (open field)
+POST {{baseUrl}}/operations/open-field
+Content-Type: application/json
+
+{
+  "message": "DigiteCpf",
+  "minLength": 11,
+  "maxLength": 11
+}
+
+### Read CNPJ directly on pinpad
+POST {{baseUrl}}/operations/pinpad-document
+Content-Type: application/json
+
+{
+  "documentType": "Cnpj"
+}

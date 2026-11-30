@@ -51,7 +51,7 @@ namespace App.CliSiTef_DLL
                 Tef_TipoComunicacaoExterna = ConfigurationManager.AppSettings["Tef_TipoComunicacaoExterna"]
             };
 
-            string path = Application.StartupPath + "\\CliSiTef.ini";
+            string path = "C:\\PDVCliSiTef\\CliSiTef.ini"; //Application.StartupPath + "\\CliSiTef.ini";
             if (!File.Exists(path))
             {
                 using (StreamWriter sw = File.AppendText(path))
